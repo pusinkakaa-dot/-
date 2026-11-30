@@ -1,11 +1,5 @@
 --[[ Extreme Aimbot V2 - Minimal - Toggle для инжектора ]]
 
--- Проверка обязательной папки в ReplicatedStorage
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-if not ReplicatedStorage:FindFirstChild("PusyaCode") then
-    return
-end
-
 local getgenv = getgenv or getfenv
 
 -- ✅ ТOGGLE ЛОГИКА (ПЕРВЫЙ БЛОК - ВАЖНО!)

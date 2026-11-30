@@ -53,8 +53,8 @@ local function createIndicator()
 	gui.Name = "ClosestPlayerIndicatorGUI"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 2147483647
 	gui.Parent = playerGui
-        gui.DisplayOrder = 8888888888
 
 	local frame = Instance.new("Frame")
 	frame.Name = "IndicatorBar"

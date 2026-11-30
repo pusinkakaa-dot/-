@@ -26,7 +26,7 @@ local runId = (stateFolder:GetAttribute(RUN_ID_ATTR) or 0) + 1
 stateFolder:SetAttribute(TOGGLE_ATTR, nextState)
 stateFolder:SetAttribute(RUN_ID_ATTR, runId)
 
-print("PlayerEventsNotify_Toggle: " .. (nextState and "ВКЛЮЧЕН" or "ВЫКЛЮЧЕН"))
+print("PlayerNotifications: " .. (nextState and "Enabled 🟢" or "Disabled 🔴"))
 
 local function isActiveRun(): boolean
 	return stateFolder:GetAttribute(TOGGLE_ATTR) == true

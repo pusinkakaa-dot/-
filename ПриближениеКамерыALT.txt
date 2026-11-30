@@ -1,9 +1,3 @@
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local pusyaFolder = ReplicatedStorage:FindFirstChild("PusyaCode")
-if not (pusyaFolder and pusyaFolder:IsA("Folder")) then
-	return
-end
-
 local Players = game:GetService("Players")
 local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")

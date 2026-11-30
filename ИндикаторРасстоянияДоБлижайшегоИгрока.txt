@@ -54,6 +54,7 @@ local function createIndicator()
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.Parent = playerGui
+        gui.DisplayOrder = 8888888888
 
 	local frame = Instance.new("Frame")
 	frame.Name = "IndicatorBar"

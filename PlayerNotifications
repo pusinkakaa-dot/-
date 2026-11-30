@@ -1,0 +1,128 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local LocalPlayer = Players.LocalPlayer
+if not LocalPlayer then return end
+
+-- Настройки уведомления Roblox
+local ICON_ASSET_ID = "rbxassetid://118435609581479"
+local NOTIFY_DURATION = 5 -- Длительность показа уведомления в секундах
+
+-- Переключатель Вкл / Выкл при каждом запуске
+local TOGGLE_ATTR = "PlayerEventsNotifyState"
+local RUN_ID_ATTR = "PlayerEventsNotifyRunId"
+
+local stateFolder = ReplicatedStorage:FindFirstChild("PlayerEventsNotifyFolder")
+if not stateFolder then
+	stateFolder = Instance.new("Folder")
+	stateFolder.Name = "PlayerEventsNotifyFolder"
+	stateFolder.Parent = ReplicatedStorage
+end
+
+local nextState = not (stateFolder:GetAttribute(TOGGLE_ATTR) == true)
+local runId = (stateFolder:GetAttribute(RUN_ID_ATTR) or 0) + 1
+
+stateFolder:SetAttribute(TOGGLE_ATTR, nextState)
+stateFolder:SetAttribute(RUN_ID_ATTR, runId)
+
+print("PlayerEventsNotify_Toggle: " .. (nextState and "ВКЛЮЧЕН" or "ВЫКЛЮЧЕН"))
+
+local function isActiveRun(): boolean
+	return stateFolder:GetAttribute(TOGGLE_ATTR) == true
+		and stateFolder:GetAttribute(RUN_ID_ATTR) == runId
+end
+
+local connections: { RBXScriptConnection } = {}
+
+local function stopAll()
+	for _, conn in ipairs(connections) do
+		conn:Disconnect()
+	end
+	table.clear(connections)
+end
+
+if not nextState then
+	stopAll()
+	return
+end
+
+-- Отправка системного уведомления Roblox с иконкой
+local function sendRobloxNotify(titleText: string, messageText: string)
+	if not isActiveRun() then return end
+
+	task.spawn(function()
+		for _ = 1, 10 do
+			if not isActiveRun() then return end
+			local ok = pcall(function()
+				StarterGui:SetCore("SendNotification", {
+					Title = titleText,
+					Text = messageText,
+					Icon = ICON_ASSET_ID,
+					Duration = NOTIFY_DURATION,
+				})
+			end)
+			if ok then
+				break
+			end
+			task.wait(0.25)
+		end
+	end)
+end
+
+-- Следим за смертью конкретного персонажа
+local function hookCharacterDeath(player: Player, character: Model)
+	if player == LocalPlayer or not isActiveRun() then return end
+
+	local hum = character:WaitForChild("Humanoid", 5) :: Humanoid?
+	if not hum or not isActiveRun() then return end
+
+	local fired = false
+	local function onPlayerDied()
+		if fired or not isActiveRun() then return end
+		fired = true
+		sendRobloxNotify("Игрок умер 💀", "@" .. player.Name)
+	end
+
+	table.insert(connections, hum.Died:Connect(onPlayerDied))
+	table.insert(connections, hum.HealthChanged:Connect(function(hp)
+		if hp <= 0 then
+			onPlayerDied()
+		end
+	end))
+end
+
+-- Подключаем события захода, спавна и смерти для игрока
+local function hookPlayer(player: Player, announceJoin: boolean)
+	if player == LocalPlayer or not isActiveRun() then return end
+
+	if announceJoin then
+		sendRobloxNotify("Игрок зашёл 👍", "@" .. player.Name)
+	end
+
+	if player.Character then
+		task.spawn(hookCharacterDeath, player, player.Character)
+	end
+
+	table.insert(connections, player.CharacterAdded:Connect(function(char)
+		if isActiveRun() then
+			hookCharacterDeath(player, char)
+		end
+	end))
+end
+
+for _, plr in ipairs(Players:GetPlayers()) do
+	hookPlayer(plr, false)
+end
+
+table.insert(connections, Players.PlayerAdded:Connect(function(plr)
+	if isActiveRun() then
+		hookPlayer(plr, true)
+	end
+end))
+
+table.insert(connections, Players.PlayerRemoving:Connect(function(plr)
+	if plr ~= LocalPlayer and isActiveRun() then
+		sendRobloxNotify("Игрок вышел 👎", "@" .. plr.Name)
+	end
+end))

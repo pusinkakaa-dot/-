@@ -1,9 +1,3 @@
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local pusyaFolder = ReplicatedStorage:FindFirstChild("PusyaCode")
-if not (pusyaFolder and pusyaFolder:IsA("Folder")) then
-	return
-end
-
 local FillTransparency = 0.5
 local OutlineColor = Color3.fromRGB(255, 255, 255)
 local OutlineTransparency = 0

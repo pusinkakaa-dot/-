@@ -29,7 +29,7 @@ end
 if _G[TOGGLE_KEY] then
 	_G[TOGGLE_KEY] = false
 	cleanup()
-	print("Corpse ESP: OFF")
+	print("Corpse ESP: 🔴 Disabled")
 	return
 end
 
@@ -234,4 +234,4 @@ local livePlayerAdded = Players.PlayerAdded:Connect(function()
 end)
 table.insert(state.connections, livePlayerAdded)
 
-print("Corpse ESP: ON")
+print("Corpse ESP: 🟢 Enabled")

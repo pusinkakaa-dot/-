@@ -1,57 +1,68 @@
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local env = getgenv and getgenv() or _G
+-- Cloneref support (adds support for JJsploit/Temple/Electron and other sploits that don't have cloneref or really shit versions of it.)
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Babyhamsta/RBLX_Scripts/main/Universal/CloneRef.lua", true))()
 
-local weaponsFolder = ReplicatedStorage:FindFirstChild("RangedWeapons")
-if not weaponsFolder then
-	return
+-- Dex Bypasses
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Babyhamsta/RBLX_Scripts/main/Universal/Bypasses.lua", true))()
+
+-- Dex with CloneRef Support (made as global)
+getgenv().Bypassed_Dex = game:GetObjects("rbxassetid://9352453730")[1]
+
+local charset = {}
+for i = 48,  57 do table.insert(charset, string.char(i)) end
+for i = 65,  90 do table.insert(charset, string.char(i)) end
+for i = 97, 122 do table.insert(charset, string.char(i)) end
+function RandomCharacters(length)
+    if length > 0 then
+        return RandomCharacters(length - 1) .. charset[math.random(1, #charset)]
+    else
+        return ""
+    end
 end
 
-local weaponNames = {
-	"ADAR15",
-	"AKM",
-	"AKMN",
-	"AsVal",
-	"FAL",
-	"GoldenMakarov",
-	"Groza",
-	"IZh12",
-	"IZh81",
-	"M4",
-	"MK23",
-	"MP443",
-	"MP5SD",
-	"Makarov",
-	"Mosin",
-	"NagantRevolver",
-	"PKM",
-	"PPSH41",
-	"R700",
-	"SKS",
-	"SVD",
-	"Saiga12",
-	"TFZ0",
-	"TFZ98S",
-	"TOZ106",
-	"TOZ87",
-	"TT33",
-	"VZ61",
-}
-
--- Если MuzzleEffect сейчас выключен — включаем обратно (true), иначе выключаем (false)
-local isDisabled = env.KurkaMuzzleDisabled or false
-local nextEnabledState = isDisabled -- true при повторном запуске, false при первом
-
-for _, weaponName in ipairs(weaponNames) do
-	local weaponFolder = weaponsFolder:FindFirstChild(weaponName)
-	if weaponFolder then
-		weaponFolder:SetAttribute("MuzzleEffect", nextEnabledState)
-	end
-end
-
-env.KurkaMuzzleDisabled = not isDisabled
-
-if nextEnabledState then
-	print("MuzzleEffect: 🟢 Enabled")
+Bypassed_Dex.Name = RandomCharacters(math.random(5, 20))
+if gethui then
+    Bypassed_Dex.Parent = gethui();
+elseif syn and syn.protect_gui then
+    syn.protect_gui(Bypassed_Dex);
+    Bypassed_Dex.Parent = cloneref(game:GetService("CoreGui"))
 else
-	print("MuzzleEffect: 🔴 Disabled")
+    Bypassed_Dex.Parent = cloneref(game:GetService("CoreGui"))
 end
+
+local function Load(Obj, Url)
+    local function GiveOwnGlobals(Func, Script)
+        local Fenv = {}
+        local RealFenv = {script = Script}
+        local FenvMt = {}
+        function FenvMt:__index(b)
+            if RealFenv[b] == nil then
+                return getfenv()[b]
+            else
+                return RealFenv[b]
+            end
+        end
+        function FenvMt:__newindex(b, c)
+            if RealFenv[b] == nil then
+                getfenv()[b] = c
+            else
+                RealFenv[b] = c
+            end
+        end
+        setmetatable(Fenv, FenvMt)
+        setfenv(Func, Fenv)
+        return Func
+    end
+    
+    local function LoadScripts(Script)
+        if Script.ClassName == "Script" or Script.ClassName == "LocalScript" then
+            task.spawn(GiveOwnGlobals(loadstring(Script.Source, "=" .. Script:GetFullName()), Script))
+        end
+        for _,v in ipairs(Script:GetChildren()) do
+            LoadScripts(v)
+        end
+    end
+    
+    LoadScripts(Obj)
+end
+
+Load(Bypassed_Dex)

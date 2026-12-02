@@ -13,7 +13,7 @@ local LINE_TRANSPARENCY = 0.7 -- Прозрачность линии: 0 = пол
 local LINE_LENGTH = 2000     -- Длина видимой линии в стадах (не влияет на проверку попадания)
 local RAY_DISTANCE = 100000  -- Дальность самой проверки взгляда (сквозь стены)
 local COOLDOWN_TIME = 12.5   -- Перезарядка уведомлений от одного игрока (в секундах)
-local MARKER_LINGER = 4      -- Сколько секунд знак "⁉️" висит после того, как игрок отвёл взгляд
+local MARKER_LINGER = 5      -- Сколько секунд знак "⁉️" висит после того, как игрок отвёл взгляд
 -- ==========================================
 
 -- Переключатель: если скрипт уже работает — выключаем и всё чистим
@@ -64,7 +64,7 @@ local function sendAlert(targetPlayer)
 		StarterGui:SetCore("SendNotification", {
 			Title = "Sight Alert",
 			Text = "Attention: Someone has set their sights on you (User: @" .. targetPlayer.Name .. ")",
-			Duration = 4,
+			Duration = 8,
 		})
 	end)
 end

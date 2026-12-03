@@ -2,6 +2,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
+-- ==========================================
+-- НАСТРОЙКИ
+-- ==========================================
+local CHECK_INTERVAL = 3 -- Интервал повторной проверки в секундах
+-- ==========================================
+
 local TOGGLE_KEY = "_G_CorpseESP_Toggle"
 local DATA_KEY = "_G_CorpseESP_Data"
 
@@ -118,6 +124,19 @@ local function addVisuals(target)
 	state.tracked[target] = billboard
 end
 
+local function syncAllowedNames(playersFolder)
+	table.clear(state.allowedNames)
+	if not playersFolder then
+		return
+	end
+
+	for _, child in ipairs(playersFolder:GetChildren()) do
+		if child.Name ~= "" then
+			state.allowedNames[child.Name] = true
+		end
+	end
+end
+
 local function refreshDroppedItems()
 	if not _G[TOGGLE_KEY] then
 		return
@@ -144,12 +163,7 @@ local function refreshDroppedItems()
 end
 
 local function setupPlayersFolder(playersFolder)
-	table.clear(state.allowedNames)
-	for _, child in ipairs(playersFolder:GetChildren()) do
-		if child.Name ~= "" then
-			state.allowedNames[child.Name] = true
-		end
-	end
+	syncAllowedNames(playersFolder)
 	refreshDroppedItems()
 
 	local addedConn = playersFolder.ChildAdded:Connect(function(child)
@@ -233,5 +247,22 @@ local livePlayerAdded = Players.PlayerAdded:Connect(function()
 	refreshDroppedItems()
 end)
 table.insert(state.connections, livePlayerAdded)
+
+-- Фоновая проверка каждые 3 секунды на случай пропуска событий или пересоздания папок
+task.spawn(function()
+	while _G[TOGGLE_KEY] do
+		task.wait(CHECK_INTERVAL)
+		if not _G[TOGGLE_KEY] then
+			break
+		end
+
+		local currentRsPlayers = ReplicatedStorage:FindFirstChild("Players")
+		if currentRsPlayers then
+			syncAllowedNames(currentRsPlayers)
+		end
+
+		refreshDroppedItems()
+	end
+end)
 
 print("Corpse ESP: 🟢 Enabled")
